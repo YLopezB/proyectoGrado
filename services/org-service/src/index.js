@@ -1,10 +1,10 @@
-const fs = require('fs');
-const path = require('path');
-const { createApp, finish, requireEnv } = require('shared/app');
-const { waitForDb } = require('shared/db');
-const company = require('./company');
-const areas = require('./areas');
-const positions = require('./positions');
+import fs from 'fs';
+import path from 'path';
+import { createApp, finish, requireEnv } from '../../shared/app.js';
+import { waitForDb } from '../../shared/db.js';
+import company from './company.js';
+import areas from './areas.js';
+import positions from './positions.js';
 
 requireEnv('POSTGRES_DB', 'POSTGRES_USER', 'POSTGRES_PASSWORD', 'JWT_SECRET');
 

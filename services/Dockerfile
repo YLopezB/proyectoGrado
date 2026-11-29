@@ -4,8 +4,10 @@
 ARG NODE_VERSION=20-alpine
 
 FROM node:${NODE_VERSION} AS base
-ENV NODE_PATH=/app/service/node_modules:/app
 WORKDIR /app/service
+# Los servicios usan ES Modules (NODE_PATH no aplica): los archivos de /app/shared
+# resuelven sus dependencias (express, pg, ...) subiendo hasta /app/node_modules.
+RUN ln -s /app/service/node_modules /app/node_modules
 
 # ---------- desarrollo ----------
 FROM base AS dev

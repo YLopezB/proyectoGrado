@@ -1,7 +1,7 @@
-const jwt = require('jsonwebtoken');
-const crypto = require('crypto');
-const { HttpError } = require('./errors');
-const { query } = require('./db');
+import jwt from 'jsonwebtoken';
+import crypto from 'crypto';
+import { HttpError } from './errors.js';
+import { query } from './db.js';
 
 const ALL_PERMS = ['tasks', 'docs', 'posts', 'admin'];
 
@@ -96,4 +96,4 @@ const internalOnly = (req, res, next) => {
   next();
 };
 
-module.exports = { sign, authenticate, adminPasswordVersion, requireRole, requirePerm, requirePerson, can, safeEqual, internalOnly, ALL_PERMS };
+export { sign, authenticate, adminPasswordVersion, requireRole, requirePerm, requirePerson, can, safeEqual, internalOnly, ALL_PERMS };

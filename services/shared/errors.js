@@ -19,4 +19,4 @@ function errorHandler(err, req, res, next) {
 
 const notFound = (req, res) => res.status(404).json({ error: 'Ruta no encontrada' });
 
-module.exports = { HttpError, asyncHandler, errorHandler, notFound };
+export { HttpError, asyncHandler, errorHandler, notFound };

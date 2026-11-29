@@ -1,9 +1,9 @@
-const http = require('http');
-const { Server } = require('socket.io');
-const jwt = require('jsonwebtoken');
-const { createApp, finish, requireEnv } = require('shared/app');
-const { waitForDb, query } = require('shared/db');
-const routes = require('./routes');
+import http from 'http';
+import { Server } from 'socket.io';
+import jwt from 'jsonwebtoken';
+import { createApp, finish, requireEnv } from '../../shared/app.js';
+import { waitForDb, query } from '../../shared/db.js';
+import routes from './routes.js';
 
 requireEnv('POSTGRES_DB', 'POSTGRES_USER', 'POSTGRES_PASSWORD', 'JWT_SECRET');
 

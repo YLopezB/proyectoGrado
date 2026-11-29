@@ -1,10 +1,11 @@
-const fs = require('fs/promises');
-const path = require('path');
-const router = require('express').Router();
-const { query } = require('shared/db');
-const { asyncHandler } = require('shared/errors');
-const { internalOnly } = require('shared/auth');
-const { FILES_DIR } = require('./storage');
+import fs from 'fs/promises';
+import path from 'path';
+import express from 'express';
+import { query } from '../../shared/db.js';
+import { asyncHandler } from '../../shared/errors.js';
+import { internalOnly } from '../../shared/auth.js';
+import { FILES_DIR } from './storage.js';
+const router = express.Router();
 
 router.use(internalOnly);
 
@@ -18,4 +19,4 @@ router.delete('/users/:id(\\d+)/files', asyncHandler(async (req, res) => {
   res.json({ deleted: rows.length });
 }));
 
-module.exports = router;
+export default router;

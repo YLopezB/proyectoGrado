@@ -1,13 +1,14 @@
 // Configuración de la empresa: valores por defecto del .env, editables por el administrador.
-const fs = require('fs');
-const fsp = require('fs/promises');
-const path = require('path');
-const crypto = require('crypto');
-const router = require('express').Router();
-const multer = require('multer');
-const { query } = require('shared/db');
-const { HttpError, asyncHandler } = require('shared/errors');
-const { authenticate, requirePerm } = require('shared/auth');
+import fs from 'fs';
+import fsp from 'fs/promises';
+import path from 'path';
+import crypto from 'crypto';
+import express from 'express';
+import multer from 'multer';
+import { query } from '../../shared/db.js';
+import { HttpError, asyncHandler } from '../../shared/errors.js';
+import { authenticate, requirePerm } from '../../shared/auth.js';
+const router = express.Router();
 
 const DIR = path.join(process.env.DATA_DIR || '/data', 'company');
 const IMG_TYPES = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
@@ -134,4 +135,4 @@ router.put('/', authenticate(), requirePerm('admin'), (req, res, next) => {
   }
 }));
 
-module.exports = router;
+export default router;

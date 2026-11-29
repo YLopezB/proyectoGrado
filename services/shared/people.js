@@ -14,4 +14,4 @@ const fullName = (u) => [u.first_name, u.second_name, u.last_name, u.second_last
 // yalopezb = Yeison + Andres + López + Burbano
 const baseUsername = (u) => strip(`${u.first_name[0] || ''}${u.second_name?.[0] || ''}${u.last_name}${u.second_last_name?.[0] || ''}`) || 'usuario';
 
-module.exports = { LEVELS, PERMS, fullName, baseUsername, strip };
+export { LEVELS, PERMS, fullName, baseUsername, strip };

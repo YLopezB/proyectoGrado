@@ -1,10 +1,11 @@
-const router = require('express').Router();
-const bcrypt = require('bcryptjs');
-const rateLimit = require('express-rate-limit');
-const { query } = require('shared/db');
-const { HttpError, asyncHandler } = require('shared/errors');
-const { sign, authenticate, adminPasswordVersion, safeEqual, ALL_PERMS } = require('shared/auth');
-const { LEVELS } = require('shared/people');
+import express from 'express';
+import bcrypt from 'bcryptjs';
+import rateLimit from 'express-rate-limit';
+import { query } from '../../shared/db.js';
+import { HttpError, asyncHandler } from '../../shared/errors.js';
+import { sign, authenticate, adminPasswordVersion, safeEqual, ALL_PERMS } from '../../shared/auth.js';
+import { LEVELS } from '../../shared/people.js';
+const router = express.Router();
 
 const ADMIN_USER = process.env.ADMIN_USER;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
@@ -127,4 +128,4 @@ router.post('/change-password', authenticate({ allowMustChange: true }), asyncHa
   res.json({ token: tokenFor(user), user });
 }));
 
-module.exports = router;
+export default router;

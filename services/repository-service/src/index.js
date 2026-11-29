@@ -1,9 +1,9 @@
-const fs = require('fs');
-const { createApp, finish, requireEnv } = require('shared/app');
-const { waitForDb } = require('shared/db');
-const { FILES_DIR, TMP_DIR } = require('./storage');
-const routes = require('./routes');
-const internal = require('./internal');
+import fs from 'fs';
+import { createApp, finish, requireEnv } from '../../shared/app.js';
+import { waitForDb } from '../../shared/db.js';
+import { FILES_DIR, TMP_DIR } from './storage.js';
+import routes from './routes.js';
+import internal from './internal.js';
 
 requireEnv('POSTGRES_DB', 'POSTGRES_USER', 'POSTGRES_PASSWORD', 'JWT_SECRET', 'INTERNAL_API_KEY');
 

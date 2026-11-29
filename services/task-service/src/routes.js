@@ -1,7 +1,8 @@
-const router = require('express').Router();
-const { query } = require('shared/db');
-const { HttpError, asyncHandler } = require('shared/errors');
-const { authenticate, requirePerm, requirePerson } = require('shared/auth');
+import express from 'express';
+import { query } from '../../shared/db.js';
+import { HttpError, asyncHandler } from '../../shared/errors.js';
+import { authenticate, requirePerm, requirePerson } from '../../shared/auth.js';
+const router = express.Router();
 
 router.use(authenticate(), requirePerson, requirePerm('tasks'));
 
@@ -155,4 +156,4 @@ router.delete('/:id(\\d+)', asyncHandler(async (req, res) => {
   res.status(204).end();
 }));
 
-module.exports = router;
+export default router;

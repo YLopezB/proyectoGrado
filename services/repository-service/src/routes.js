@@ -1,13 +1,14 @@
-const fs = require('fs');
-const fsp = require('fs/promises');
-const path = require('path');
-const crypto = require('crypto');
-const router = require('express').Router();
-const multer = require('multer');
-const { query } = require('shared/db');
-const { HttpError, asyncHandler } = require('shared/errors');
-const { authenticate, can } = require('shared/auth');
-const { FILES_DIR, TMP_DIR, MAX_FILE_BYTES, USER_QUOTA_BYTES, BLOCKED_EXT } = require('./storage');
+import fs from 'fs';
+import fsp from 'fs/promises';
+import path from 'path';
+import crypto from 'crypto';
+import express from 'express';
+import multer from 'multer';
+import { query } from '../../shared/db.js';
+import { HttpError, asyncHandler } from '../../shared/errors.js';
+import { authenticate, can } from '../../shared/auth.js';
+import { FILES_DIR, TMP_DIR, MAX_FILE_BYTES, USER_QUOTA_BYTES, BLOCKED_EXT } from './storage.js';
+const router = express.Router();
 
 router.use(authenticate());
 
@@ -260,4 +261,4 @@ router.delete('/:id', asyncHandler(async (req, res) => {
   res.status(204).end();
 }));
 
-module.exports = router;
+export default router;

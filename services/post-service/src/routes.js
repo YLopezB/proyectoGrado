@@ -1,7 +1,8 @@
-const router = require('express').Router();
-const { query } = require('shared/db');
-const { HttpError, asyncHandler } = require('shared/errors');
-const { authenticate, requirePerm, can } = require('shared/auth');
+import express from 'express';
+import { query } from '../../shared/db.js';
+import { HttpError, asyncHandler } from '../../shared/errors.js';
+import { authenticate, requirePerm, can } from '../../shared/auth.js';
+const router = express.Router();
 
 router.use(authenticate());
 
@@ -136,4 +137,4 @@ router.post('/comments/:cid(\\d+)/like', asyncHandler(async (req, res) => {
   res.json({ liked: !had.rowCount, likes: n.rows[0].n });
 }));
 
-module.exports = router;
+export default router;

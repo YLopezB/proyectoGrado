@@ -1,4 +1,5 @@
-const { Pool } = require('pg');
+import pg from 'pg';
+const { Pool } = pg;
 
 const pool = new Pool({
   host: process.env.DB_HOST || 'postgres',
@@ -26,4 +27,4 @@ async function waitForDb(retries = 30, delayMs = 2000) {
   throw new Error('No fue posible conectar con PostgreSQL');
 }
 
-module.exports = { pool, query, waitForDb };
+export { pool, query, waitForDb };

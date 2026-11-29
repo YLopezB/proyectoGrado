@@ -1,6 +1,6 @@
-const { createApp, finish, requireEnv } = require('shared/app');
-const { waitForDb } = require('shared/db');
-const routes = require('./routes');
+import { createApp, finish, requireEnv } from '../../shared/app.js';
+import { waitForDb } from '../../shared/db.js';
+import routes from './routes.js';
 
 requireEnv('POSTGRES_DB', 'POSTGRES_USER', 'POSTGRES_PASSWORD', 'JWT_SECRET', 'ADMIN_USER', 'INTERNAL_API_KEY');
 

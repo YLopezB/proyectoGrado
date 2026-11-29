@@ -1,7 +1,7 @@
-const express = require('express');
-const helmet = require('helmet');
-const morgan = require('morgan');
-const { notFound, errorHandler } = require('./errors');
+import express from 'express';
+import helmet from 'helmet';
+import morgan from 'morgan';
+import { notFound, errorHandler } from './errors.js';
 
 function requireEnv(...names) {
   const missing = names.filter((n) => !process.env[n]);
@@ -27,4 +27,4 @@ const finish = (app) => {
   app.use(errorHandler);
 };
 
-module.exports = { createApp, finish, requireEnv };
+export { createApp, finish, requireEnv };

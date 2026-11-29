@@ -1,9 +1,10 @@
-const router = require('express').Router();
-const bcrypt = require('bcryptjs');
-const { query } = require('shared/db');
-const { HttpError, asyncHandler } = require('shared/errors');
-const { authenticate, requirePerm, requirePerson } = require('shared/auth');
-const { LEVELS, PERMS, fullName, baseUsername } = require('shared/people');
+import express from 'express';
+import bcrypt from 'bcryptjs';
+import { query } from '../../shared/db.js';
+import { HttpError, asyncHandler } from '../../shared/errors.js';
+import { authenticate, requirePerm, requirePerson } from '../../shared/auth.js';
+import { LEVELS, PERMS, fullName, baseUsername } from '../../shared/people.js';
+const router = express.Router();
 
 const REPOSITORY_URL = process.env.REPOSITORY_URL || 'http://repository-service:4004';
 
@@ -217,4 +218,4 @@ router.delete('/:id(\\d+)', ...admin, asyncHandler(async (req, res) => {
   res.status(204).end();
 }));
 
-module.exports = router;
+export default router;
