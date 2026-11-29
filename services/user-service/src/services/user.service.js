@@ -8,6 +8,7 @@ import * as fileStorageService from './fileStorage.service.js';
 import { isDate, isEmail, text } from '../helpers/validators.helper.js';
 
 const notFound = () => new HttpError(404, 'Persona no encontrada');
+const NAME_FIELDS = ['first_name', 'second_name', 'last_name', 'second_last_name'];
 
 const handleUnique = (e) => {
   if (e.code === '23505') throw new HttpError(409, 'Ya existe una persona con ese documento');
@@ -110,9 +111,10 @@ export async function update(id, body) {
   const d = await parsePerson(body, { partial: true, existing: cur });
   const merged = { ...cur, ...d };
   d.name = fullName(merged);
-  if (d.first_name !== undefined || d.last_name !== undefined || d.second_name !== undefined || d.second_last_name !== undefined) {
-    d.username = await uniqueUsername(merged, cur.id);
-  }
+  // El usuario solo se regenera si de verdad cambió algún nombre o apellido: el formulario siempre
+  // los envía, y regenerarlo sin cambios podía modificar el usuario con el que la persona inicia sesión.
+  const namesChanged = NAME_FIELDS.some((k) => d[k] !== undefined && (d[k] ?? null) !== (cur[k] ?? null));
+  if (namesChanged) d.username = await uniqueUsername(merged, cur.id);
   try {
     await userRepository.update(cur.id, d);
   } catch (e) { handleUnique(e); }
@@ -129,6 +131,8 @@ export async function updateAccess(id, b) {
   if (!Array.isArray(perms) || perms.some((p) => !PERMS.includes(p))) throw new HttpError(400, 'Permisos inválidos');
   const active = b.active === undefined ? cur.active : !!b.active;
   await userRepository.updateAccess(cur.id, { level, permissions: PERMS.filter((p) => perms.includes(p)), active });
+  // Una persona inactiva no puede ser responsable de un área (impedía editar el área)
+  if (!active) await areaRepository.clearLeader(cur.id);
   return userRepository.findById(cur.id);
 }
 

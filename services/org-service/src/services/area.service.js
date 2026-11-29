@@ -2,12 +2,15 @@ import { HttpError } from '../../../shared/errors.js';
 import * as areaRepository from '../repositories/area.repository.js';
 import * as userRepository from '../repositories/user.repository.js';
 import * as fileRepository from '../repositories/file.repository.js';
+import * as postRepository from '../repositories/post.repository.js';
 import { isBlank } from '../helpers/validators.helper.js';
 
 const notFound = () => new HttpError(404, 'Área no encontrada');
 const dup = (e) => { if (e.code === '23505') throw new HttpError(409, 'Ya existe un área con ese nombre'); throw e; };
 
-async function parse(b, id) {
+// existing: el área que se edita (null al crear)
+async function parse(b, existing) {
+  const id = existing?.id ?? null;
   const name = String(b.name ?? '').trim();
   if (!name || name.length > 120) throw new HttpError(400, 'El nombre del área es obligatorio (máx. 120 caracteres)');
   const description = String(b.description ?? '').trim();
@@ -28,8 +31,14 @@ async function parse(b, id) {
   if (!isBlank(b.leader_id)) {
     leaderId = Number(b.leader_id);
     const leader = await userRepository.findActive(leaderId);
-    if (!leader) throw new HttpError(400, 'La persona responsable no existe');
-    if (!id || leader.area_id !== id) throw new HttpError(400, 'La persona responsable debe ser integrante del área');
+    if (!leader) {
+      // El formulario reenvía al responsable actual; si esa persona fue desactivada, se quita
+      // en lugar de impedir que se edite el área.
+      if (leaderId === existing?.leader_id) leaderId = null;
+      else throw new HttpError(400, 'La persona responsable no existe');
+    } else if (!id || leader.area_id !== id) {
+      throw new HttpError(400, 'La persona responsable debe ser integrante del área');
+    }
   }
   return { name, description, parentId, leaderId, active: b.active === undefined ? true : !!b.active };
 }
@@ -50,8 +59,8 @@ export async function create(body) {
 }
 
 export async function update(id, body) {
-  await getOrFail(id);
-  const d = await parse(body, id);
+  const cur = await getOrFail(id);
+  const d = await parse(body, cur);
   try {
     await areaRepository.update(id, d);
   } catch (e) { dup(e); }
@@ -60,8 +69,11 @@ export async function update(id, body) {
 
 export async function remove(id) {
   const a = await getOrFail(id);
-  if (a.people) throw new HttpError(409, 'No se puede eliminar: el área tiene personas asignadas');
+  // Cuenta también a las personas inactivas: si no, quedarían sin área ni cargo
+  if (await userRepository.countInArea(a.id)) throw new HttpError(409, 'No se puede eliminar: el área tiene personas asignadas (incluidas las inactivas)');
   if (a.subareas) throw new HttpError(409, 'No se puede eliminar: el área tiene subáreas');
   if (await fileRepository.areaHasDocuments(a.id)) throw new HttpError(409, 'No se puede eliminar: su carpeta del repositorio tiene documentos');
+  // La base de datos borraría en cascada las publicaciones dirigidas al área
+  if (await postRepository.existsForArea(a.id)) throw new HttpError(409, 'No se puede eliminar: hay publicaciones dirigidas a esta área');
   await areaRepository.remove(a.id);
 }

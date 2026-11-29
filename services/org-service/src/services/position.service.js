@@ -2,6 +2,7 @@ import { HttpError } from '../../../shared/errors.js';
 import * as positionRepository from '../repositories/position.repository.js';
 import * as areaRepository from '../repositories/area.repository.js';
 import * as fileRepository from '../repositories/file.repository.js';
+import * as userRepository from '../repositories/user.repository.js';
 import { isBlank } from '../helpers/validators.helper.js';
 
 const notFound = () => new HttpError(404, 'Cargo no encontrado');
@@ -48,7 +49,10 @@ export async function create(body) {
 export async function update(id, body) {
   const cur = await getOrFail(id);
   const d = await parse(body, id);
-  if (d.areaId !== cur.area_id && cur.people) throw new HttpError(409, 'No puedes cambiar de área un cargo que tiene personas asignadas');
+  // Cuenta también a las personas inactivas: quedarían con un cargo de otra área
+  if (d.areaId !== cur.area_id && (await userRepository.countInPosition(cur.id))) {
+    throw new HttpError(409, 'No puedes cambiar de área un cargo que tiene personas asignadas (incluidas las inactivas)');
+  }
   try {
     await positionRepository.update(id, d);
   } catch (e) { dup(e); }
@@ -57,7 +61,7 @@ export async function update(id, body) {
 
 export async function remove(id) {
   const cur = await getOrFail(id);
-  if (cur.people) throw new HttpError(409, 'No se puede eliminar: el cargo tiene personas asignadas');
+  if (await userRepository.countInPosition(cur.id)) throw new HttpError(409, 'No se puede eliminar: el cargo tiene personas asignadas (incluidas las inactivas)');
   if (await fileRepository.positionHasDocuments(cur.id)) throw new HttpError(409, 'No se puede eliminar: su carpeta del repositorio tiene documentos');
   await positionRepository.remove(cur.id);
 }

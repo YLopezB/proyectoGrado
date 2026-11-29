@@ -76,7 +76,7 @@ export function AreaModal({ area, onClose }) {
         <p className="mt-4 text-[11px] text-muted">* Campos obligatorios</p>
         <InfoNote>Se creará una carpeta dentro de {company.name}. Las áreas que añadas tendrán su propia subcarpeta.</InfoNote>
       </form>
-      <ConfirmModal open={confirm} danger title="Eliminar área" message={`Se eliminará el área “${area?.name}”. Solo es posible si no tiene personas, subáreas ni documentos.`} confirmLabel="Eliminar" onConfirm={remove} onClose={() => setConfirm(false)} />
+      <ConfirmModal open={confirm} danger title="Eliminar área" message={`Se eliminará el área “${area?.name}”. Solo es posible si no tiene personas (activas o inactivas), subáreas, documentos ni publicaciones dirigidas a ella.`} confirmLabel="Eliminar" onConfirm={remove} onClose={() => setConfirm(false)} />
     </Modal>
   );
 }
@@ -138,7 +138,7 @@ export function PositionModal({ position, onClose }) {
         <p className="mt-4 text-[11px] text-muted">* Campos obligatorios.{f.name.trim() && areaName ? ` Se creará una subcarpeta en ${company.name} / ${areaName} / ${f.name.trim()}.` : ''}</p>
         <InfoNote>Se creará una carpeta dentro de {company.name}. Los cargos que añadas tendrán su propia subcarpeta.</InfoNote>
       </form>
-      <ConfirmModal open={confirm} danger title="Eliminar cargo" message={`Se eliminará el cargo “${position?.name}”. Solo es posible si no tiene personas ni documentos.`} confirmLabel="Eliminar"
+      <ConfirmModal open={confirm} danger title="Eliminar cargo" message={`Se eliminará el cargo “${position?.name}”. Solo es posible si no tiene personas (activas o inactivas) ni documentos.`} confirmLabel="Eliminar"
         onConfirm={async () => { await api.del(`/positions/${position.id}`); toast.success('Cargo eliminado'); onClose(true); }} onClose={() => setConfirm(false)} />
     </Modal>
   );
