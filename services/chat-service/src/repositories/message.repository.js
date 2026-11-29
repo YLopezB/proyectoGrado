@@ -19,9 +19,10 @@ export const between = async (me, peer, limit) => (await query(
      WHERE (sender_key = $1 AND recipient_key = $2) OR (sender_key = $2 AND recipient_key = $1)
      ORDER BY id DESC LIMIT $3) t ORDER BY id`, [me, peer, limit])).rows;
 
+// Los casts evitan "inconsistent types deduced for parameter" (VALUES deduce varchar y la subconsulta text)
 export const markRead = (me, peer) => query(
   `INSERT INTO chat_reads (user_key, peer_key, last_id)
-   VALUES ($1, $2, COALESCE((SELECT MAX(id) FROM chat_messages WHERE sender_key = $2 AND recipient_key = $1), 0))
+   VALUES ($1::varchar, $2::varchar, COALESCE((SELECT MAX(id) FROM chat_messages WHERE sender_key = $2 AND recipient_key = $1), 0))
    ON CONFLICT (user_key, peer_key) DO UPDATE SET last_id = EXCLUDED.last_id`, [me, peer]);
 
 export const insert = async (m) => (await query(
