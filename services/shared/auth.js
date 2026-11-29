@@ -19,6 +19,12 @@ async function adminPasswordVersion() {
   }
 }
 
+/**
+ * Huella de la contraseña de una persona: va en su token como `ps`. Cambia con el hash, así que al cambiar o
+ * restablecer la contraseña las sesiones anteriores dejan de ser válidas (sin migrar la base de datos).
+ */
+const passwordStamp = (hash) => crypto.createHash('sha256').update(String(hash)).digest('base64url').slice(0, 16);
+
 const sign = (payload) =>
   jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN || '8h' });
 
@@ -48,11 +54,12 @@ function authenticate({ allowMustChange = false } = {}) {
         req.user = { key: 'admin', id: null, role: 'admin', name: p.name, perms: ALL_PERMS, areaId: null, positionId: null, mustChange: false };
       } else {
         const { rows } = await query(
-          'SELECT id, name, active, must_change_password, permissions, area_id, position_id FROM users WHERE id = $1',
+          'SELECT id, name, active, must_change_password, permissions, area_id, position_id, password_hash FROM users WHERE id = $1',
           [Number(p.sub)],
         );
         const u = rows[0];
         if (!u || !u.active) throw new HttpError(401, 'Sesión inválida o usuario desactivado');
+        if (p.ps !== passwordStamp(u.password_hash)) throw new HttpError(401, 'Sesión inválida o expirada');
         req.user = {
           key: String(u.id), id: u.id, role: 'user', name: u.name, perms: u.permissions || [],
           areaId: u.area_id, positionId: u.position_id, mustChange: u.must_change_password,
@@ -96,4 +103,4 @@ const internalOnly = (req, res, next) => {
   next();
 };
 
-export { sign, authenticate, adminPasswordVersion, requireRole, requirePerm, requirePerson, can, safeEqual, internalOnly, ALL_PERMS };
+export { sign, passwordStamp, authenticate, adminPasswordVersion, requireRole, requirePerm, requirePerson, can, safeEqual, internalOnly, ALL_PERMS };

@@ -10,6 +10,7 @@ router.use(authenticate());
 
 /* -------------------------------- Publicaciones -------------------------------- */
 router.get('/', asyncHandler(postController.list));
+router.get('/:id(\\d+)', asyncHandler(postController.get));
 router.post('/', requirePerm('posts'), asyncHandler(postController.create));
 router.put('/:id(\\d+)', requirePerm('posts'), asyncHandler(postController.update));
 router.delete('/:id(\\d+)', requirePerm('posts'), asyncHandler(postController.remove));

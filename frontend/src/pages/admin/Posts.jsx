@@ -7,10 +7,25 @@ import { AuthImage, Button, Card, EmptyState, ErrorNote, FullSpinner, Input, Pag
 import PostCard from '../../components/PostCard.jsx';
 import { formatBytes } from '../../lib/format.js';
 
+const PAGE = 20;
+
 export function PostsList() {
   const nav = useNavigate();
+  const toast = useToast();
   const [posts, setPosts] = useState(null);
-  useEffect(() => { api.get('/posts?limit=50').then(setPosts).catch(() => setPosts([])); }, []);
+  const [more, setMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  useEffect(() => {
+    api.get(`/posts?limit=${PAGE}`).then((p) => { setPosts(p); setMore(p.length === PAGE); }).catch(() => setPosts([]));
+  }, []);
+  // Paginación por id, como en el inicio: antes solo se veían las 50 más recientes
+  async function loadMore() {
+    setLoadingMore(true);
+    try {
+      const next = await api.get(`/posts?limit=${PAGE}&before=${posts[posts.length - 1].id}`);
+      setPosts((l) => [...l, ...next]); setMore(next.length === PAGE);
+    } catch (e) { toast.error(e.message); } finally { setLoadingMore(false); }
+  }
   const update = (np) => setPosts((l) => l.map((p) => (p.id === np.id ? np : p)));
   return (
     <div className="max-w-[1112px]">
@@ -23,6 +38,7 @@ export function PostsList() {
         ) : (
           <div className="space-y-8">
             {posts.map((p) => <PostCard key={p.id} post={p} admin onChange={update} onDeleted={(x) => setPosts((l) => l.filter((q) => q.id !== x.id))} onEdit={() => nav(`/admin/publicaciones/${p.id}/editar`)} />)}
+            {more && <div className="text-center"><Button variant="secondary" onClick={loadMore} loading={loadingMore}>Ver publicaciones anteriores</Button></div>}
           </div>
         )}
       </Card>
@@ -48,12 +64,10 @@ export function PostForm() {
 
   useEffect(() => {
     if (!editing) return;
-    api.get('/posts?limit=50').then((all) => {
-      const p = all.find((x) => String(x.id) === id);
-      if (!p) { toast.error('La publicación no existe'); return nav('/admin/publicaciones', { replace: true }); }
+    api.get(`/posts/${id}`).then((p) => {
       setF({ title: p.title, cover_alt: p.cover_alt || '', body: p.body, audience_area_id: p.audience_area_id ?? '', cover_file_id: p.cover_file_id });
       setLoaded(true);
-    }).catch(() => nav('/admin/publicaciones', { replace: true }));
+    }).catch((e) => { toast.error(e.message); nav('/admin/publicaciones', { replace: true }); });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 

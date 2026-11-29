@@ -14,6 +14,7 @@ export const homeFor = (user) => {
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(Boolean(getToken()));
+  const [connectionError, setConnectionError] = useState(false);
 
   const logout = useCallback(() => { setToken(null); setUser(null); }, []);
 
@@ -22,14 +23,17 @@ export function AuthProvider({ children }) {
     setPasswordChangeHandler(() => setUser((u) => (u ? { ...u, mustChange: true } : u)));
   }, [logout]);
 
-  // Restaura la sesión al recargar la página
-  useEffect(() => {
-    if (!getToken()) return;
+  // Restaura la sesión al recargar la página. Solo un 401 la cierra (el cliente ya llama a logout);
+  // si el servidor no responde se conserva el token y se ofrece reintentar.
+  const restore = useCallback(() => {
+    if (!getToken()) { setLoading(false); return; }
+    setLoading(true); setConnectionError(false);
     api.get('/auth/me')
       .then((d) => setUser(d.user))
-      .catch(() => setToken(null))
+      .catch((e) => { if (e.status !== 401) setConnectionError(true); })
       .finally(() => setLoading(false));
   }, []);
+  useEffect(() => { restore(); }, [restore]);
 
   const refresh = useCallback(async () => {
     const d = await api.get('/auth/me');
@@ -51,6 +55,8 @@ export function AuthProvider({ children }) {
     return d.user;
   }, []);
 
-  const value = useMemo(() => ({ user, loading, login, logout, refresh, changePassword }), [user, loading, login, logout, refresh, changePassword]);
+  const value = useMemo(
+    () => ({ user, loading, connectionError, retry: restore, login, logout, refresh, changePassword }),
+    [user, loading, connectionError, restore, login, logout, refresh, changePassword]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

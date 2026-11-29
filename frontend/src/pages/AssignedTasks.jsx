@@ -5,16 +5,16 @@ import { api } from '../api/client.js';
 import { useApi, useDebounced } from '../hooks/useApi.js';
 import { Avatar, Button, Card, Chip, ConfirmModal, EmptyState, FullSpinner, Input, PageHeader, Select, cx, useToast } from '../components/ui.jsx';
 import FileBox from '../components/FileBox.jsx';
-import { KIND_LABEL, formatDate } from '../lib/format.js';
+import { KIND_LABEL, formatDate, localDate } from '../lib/format.js';
 import { TASKS_EVENT, notifyTasksChanged, openCreateTask } from '../lib/events.js';
 
-const todayIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const todayIso = () => localDate();
 
 // Tarea que yo asigné a otra persona: muestra el estado, lo que envié y lo que me entregaron
 function AssignedTaskCard({ t, onDelete }) {
   const done = t.status === 'done';
   const overdue = !done && t.due_date && t.due_date < todayIso();
-  const lateDone = done && t.due_date && t.completed_at?.slice(0, 10) > t.due_date;
+  const lateDone = done && t.due_date && localDate(t.completed_at) > t.due_date;
   return (
     <Card className="flex flex-col p-6">
       <div className="flex items-start justify-between gap-3">
@@ -29,7 +29,7 @@ function AssignedTaskCard({ t, onDelete }) {
           <p className="truncate text-[13px] font-semibold text-ink">{t.assignee_name}</p>
           <p className="text-[12px] text-muted">
             Entrega: {formatDate(t.due_date)}
-            {done && <> · Realizada: {formatDate(t.completed_at?.slice(0, 10))}{lateDone && <span className="font-semibold text-danger"> (tarde)</span>}</>}
+            {done && <> · Realizada: {formatDate(t.completed_at && localDate(t.completed_at))}{lateDone && <span className="font-semibold text-danger"> (tarde)</span>}</>}
           </p>
         </div>
       </div>

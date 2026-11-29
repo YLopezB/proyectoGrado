@@ -4,6 +4,7 @@ import { waitForDb } from '../../shared/db.js';
 import { FILES_DIR, TMP_DIR } from './helpers/storage.helper.js';
 import fileRoutes from './routes/file.routes.js';
 import internalRoutes from './routes/internal.routes.js';
+import { startOrphanCleanup } from './services/cleanup.service.js';
 
 requireEnv('POSTGRES_DB', 'POSTGRES_USER', 'POSTGRES_PASSWORD', 'JWT_SECRET', 'INTERNAL_API_KEY');
 
@@ -17,5 +18,8 @@ finish(app);
 
 const PORT = process.env.PORT || 4004;
 waitForDb()
-  .then(() => app.listen(PORT, () => console.log(`[repository-service] escuchando en :${PORT} (datos en ${FILES_DIR})`)))
+  .then(() => {
+    app.listen(PORT, () => console.log(`[repository-service] escuchando en :${PORT} (datos en ${FILES_DIR})`));
+    startOrphanCleanup();
+  })
   .catch((e) => { console.error(e.message); process.exit(1); });

@@ -140,12 +140,13 @@ function loadBlobUrl(fileId) {
   }
   return avatarCache.get(fileId);
 }
+// null = cargando · false = no hay imagen o no se pudo cargar · string = URL lista
 export function useBlobUrl(fileId) {
   const [url, setUrl] = useState(null);
   useEffect(() => {
     let alive = true;
-    setUrl(null);
-    if (fileId) loadBlobUrl(fileId).then((u) => alive && setUrl(u));
+    setUrl(fileId ? null : false);
+    if (fileId) loadBlobUrl(fileId).then((u) => alive && setUrl(u || false));
     return () => { alive = false; };
   }, [fileId]);
   return url;
@@ -166,6 +167,9 @@ export function Avatar({ fileId, name = '', size = 40, className, dark }) {
 // Imagen protegida (portadas de publicaciones)
 export function AuthImage({ fileId, alt = '', className }) {
   const url = useBlobUrl(fileId);
+  if (url === false) {
+    return <div role="img" aria-label="Imagen no disponible" className={cx('flex items-center justify-center bg-tint text-[12px] text-muted', className)}>Imagen no disponible</div>;
+  }
   if (!url) return <div className={cx('animate-pulse bg-tint', className)} />;
   return <img src={url} alt={alt} className={cx('object-cover', className)} />;
 }

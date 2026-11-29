@@ -1,6 +1,6 @@
 import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import { can, homeFor, useAuth } from './context/AuthContext.jsx';
-import { FullSpinner } from './components/ui.jsx';
+import { Button, FullSpinner } from './components/ui.jsx';
 import AppLayout from './components/Layout.jsx';
 import Login from './pages/Login.jsx';
 import ChangePassword from './pages/ChangePassword.jsx';
@@ -25,9 +25,20 @@ import AdminPassword from './pages/admin/AdminPassword.jsx';
  *  - role='user'                -> solo personas; role='admin' -> solo la cuenta del .env
  *  - perm                       -> exige el permiso (el admin del .env los tiene todos)
  */
+function ConnectionError({ onRetry }) {
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center gap-4 px-6 text-center">
+      <p className="text-[18px] font-semibold text-ink">No se pudo conectar con el servidor</p>
+      <p className="max-w-md text-[14px] text-muted">Tu sesión sigue abierta. Revisa tu conexión e inténtalo de nuevo.</p>
+      <Button onClick={onRetry}>Reintentar</Button>
+    </div>
+  );
+}
+
 function RequireAuth({ role, perm, allowMustChange = false }) {
-  const { user, loading } = useAuth();
+  const { user, loading, connectionError, retry } = useAuth();
   if (loading) return <div className="h-full"><FullSpinner /></div>;
+  if (!user && connectionError) return <ConnectionError onRetry={retry} />;
   if (!user) return <Navigate to="/login" replace />;
   if (user.mustChange && !allowMustChange) return <Navigate to="/cambiar-clave" replace />;
   if (!user.mustChange && allowMustChange) return <Navigate to={homeFor(user)} replace />;

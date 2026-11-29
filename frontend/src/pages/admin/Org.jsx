@@ -4,7 +4,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { useCompany } from '../../context/CompanyContext.jsx';
 import { useApi } from '../../hooks/useApi.js';
 import { Avatar, Button, Card, Chip, EmptyState, FullSpinner, PageHeader, cx } from '../../components/ui.jsx';
-import { formatDate, plural } from '../../lib/format.js';
+import { formatDate, localDate, plural } from '../../lib/format.js';
 
 function PersonCard({ p, count, me }) {
   return (
@@ -101,7 +101,7 @@ export default function Org() {
           <p className="mt-8 text-[11px] text-muted">Las líneas indican dependencia directa entre áreas; dentro de cada área, las personas se ordenan según el cargo al que reportan.</p>
         </Card>
       )}
-      <p className="mt-6 text-[11px] text-muted">Estructura actualizada: {formatDate(new Date().toISOString().slice(0, 10))}</p>
+      <p className="mt-6 text-[11px] text-muted">Estructura actualizada: {formatDate(localDate())}</p>
     </div>
   );
 }

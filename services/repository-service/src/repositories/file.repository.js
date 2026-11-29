@@ -64,3 +64,13 @@ export async function deletePersonal(ownerId) {
   await query(`DELETE FROM files WHERE owner_id = $1 AND context IN ${PERSONAL_CONTEXTS}`, [ownerId]);
   return rows;
 }
+
+// Borra las portadas que ninguna publicación usa y los adjuntos que ninguna tarea usa, con más de
+// `graceHours` de antigüedad (el margen evita borrar lo recién subido cuya publicación o tarea aún se crea).
+// Devuelve las filas borradas.
+export const deleteOrphans = async (graceHours) => (await query(
+  `DELETE FROM files f
+   WHERE f.created_at < now() - make_interval(hours => $1::int)
+     AND ((f.context = 'post' AND NOT EXISTS (SELECT 1 FROM posts p WHERE p.cover_file_id = f.id))
+       OR (f.context = 'task' AND NOT EXISTS (SELECT 1 FROM tasks t WHERE t.file_id = f.id OR t.completion_file_id = f.id)))
+   RETURNING f.id, f.stored_name`, [graceHours])).rows;

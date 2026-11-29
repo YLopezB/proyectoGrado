@@ -5,6 +5,10 @@ export const list = async (req, res) => {
   res.json(await postService.list(req.user, { limit, before: req.query.before }));
 };
 
+export const get = async (req, res) => {
+  res.json(await postService.findVisibleOrFail(req.user, req.params.id));
+};
+
 export const create = async (req, res) => {
   res.status(201).json(await postService.create(req.user, req.body || {}));
 };

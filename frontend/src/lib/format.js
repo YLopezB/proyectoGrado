@@ -1,5 +1,12 @@
 const clean = (s) => s.replace(/\./g, '');
 
+// Fecha (o timestamp ISO) -> 'AAAA-MM-DD' en la hora LOCAL. Nunca recortar un timestamp con slice(0, 10):
+// viene en UTC y, en Colombia, después de las 7 p. m. daría el día siguiente.
+export function localDate(v = new Date()) {
+  const d = new Date(v);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 export function formatBytes(n = 0) {
   if (n < 1024) return `${n} B`;
   const units = ['KB', 'MB', 'GB', 'TB'];
@@ -38,7 +45,7 @@ export function timeAgo(iso) {
   if (h < 24) return `Hace ${h} h`;
   const d = Math.round(h / 24);
   if (d < 30) return `Hace ${d} ${d === 1 ? 'día' : 'días'}`;
-  return formatDate(iso.slice(0, 10));
+  return formatDate(localDate(iso));
 }
 
 export const initials = (name = '') =>

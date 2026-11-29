@@ -1,7 +1,7 @@
 import { query } from '../../../shared/db.js';
 
 export const findActive = async (id) =>
-  (await query('SELECT id, area_id, position_id FROM users WHERE id = $1 AND active', [id])).rows[0];
+  (await query('SELECT id, area_id, position_id, permissions FROM users WHERE id = $1 AND active', [id])).rows[0];
 
 export const findHierarchy = async (id) =>
   (await query('SELECT level, area_id, position_id FROM users WHERE id = $1', [id])).rows[0];

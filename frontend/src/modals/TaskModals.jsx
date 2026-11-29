@@ -5,12 +5,12 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useDirectory } from '../hooks/useDirectory.js';
 import { Avatar, Button, Dropzone, ErrorNote, Input, Modal, ModalHeader, Select, Textarea, useToast } from '../components/ui.jsx';
 import FileBox from '../components/FileBox.jsx';
-import { KIND_LABEL, firstName, formatDate } from '../lib/format.js';
+import { KIND_LABEL, firstName, formatDate, localDate } from '../lib/format.js';
 import { notifyTasksChanged } from '../lib/events.js';
 
 const MAX_MB = 20;
 const ACCEPT = '.pdf,.doc,.docx,.xls,.xlsx';
-const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const today = () => localDate();
 
 async function uploadTaskFile(file) {
   const fd = new FormData();

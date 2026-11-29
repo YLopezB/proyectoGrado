@@ -5,10 +5,10 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useApi, useDebounced } from '../hooks/useApi.js';
 import { Button, Card, Chip, ConfirmModal, EmptyState, FullSpinner, Input, PageHeader, Select, cx, useToast } from '../components/ui.jsx';
 import FileBox from '../components/FileBox.jsx';
-import { KIND_LABEL, formatDate } from '../lib/format.js';
+import { KIND_LABEL, formatDate, localDate } from '../lib/format.js';
 import { TASKS_EVENT, notifyTasksChanged, openCompleteTask, openCreateTask } from '../lib/events.js';
 
-const todayIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const todayIso = () => localDate();
 const monthLabel = (m) => { const [y, mo] = m.split('-').map(Number); const s = new Date(y, mo - 1, 1).toLocaleDateString('es-CO', { month: 'long', year: 'numeric' }); return s.charAt(0).toUpperCase() + s.slice(1); };
 
 function TaskCard({ t, done, me, onDelete }) {
@@ -21,7 +21,7 @@ function TaskCard({ t, done, me, onDelete }) {
       <h2 className="mt-1 text-[22px] font-semibold leading-[1.3] tracking-[-0.01em] text-ink">{t.title}</h2>
       <p className="mt-4 whitespace-pre-wrap text-[14px] leading-[1.45] text-muted">{t.description}</p>
       <p className="mt-5 text-[12px] leading-[1.6] text-muted">
-        {done ? `Completada: ${formatDate(t.completed_at?.slice(0, 10))}` : <>Entrega: {formatDate(t.due_date)}{overdue && <span className="font-semibold text-danger"> · Vencida</span>}</>}
+        {done ? `Completada: ${formatDate(t.completed_at && localDate(t.completed_at))}` : <>Entrega: {formatDate(t.due_date)}{overdue && <span className="font-semibold text-danger"> · Vencida</span>}</>}
         <br />
         {t.kind === 'autoasignada' ? <>Creada por ti{done ? ` · Para: ${t.assignee_name}` : ''}</> : <>De: {t.creator_name || 'Persona eliminada'} · Para: {t.assignee_name}</>}
       </p>

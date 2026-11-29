@@ -5,7 +5,7 @@ import { can, useAuth } from '../context/AuthContext.jsx';
 import { useApi, useDebounced } from '../hooks/useApi.js';
 import { Button, Card, ConfirmModal, EmptyState, FullSpinner, Input, PageHeader, Select, cx, useToast } from '../components/ui.jsx';
 import { downloadFile } from '../components/FileBox.jsx';
-import { formatBytes, formatDate } from '../lib/format.js';
+import { formatBytes, formatDate, localDate } from '../lib/format.js';
 
 const FORMATS = { '': 'Todos los formatos', pdf: 'PDF', word: 'Word', excel: 'Excel', image: 'Imágenes', other: 'Otros' };
 const PREVIEWABLE = /\.(pdf|png|jpe?g|gif|webp)$/i;
@@ -95,13 +95,18 @@ export default function Repository() {
     } catch (e) { toast.error(e.message); } finally { setUploading(null); }
   }
 
+  // La pestaña se abre en el mismo clic (antes de cualquier await): si se abre después de descargar,
+  // Safari la bloquea como ventana emergente.
   async function preview(f) {
+    const win = window.open('', '_blank');
+    if (!win) return toast.error('Tu navegador bloqueó la ventana. Permite las ventanas emergentes para este sitio.');
+    win.opener = null;
     try {
       const { blob } = await api.blob(`/files/${f.id}/preview`);
       const url = URL.createObjectURL(blob);
-      window.open(url, '_blank', 'noopener');
+      win.location.href = url;
       setTimeout(() => URL.revokeObjectURL(url), 60_000);
-    } catch (e) { toast.error(e.message); }
+    } catch (e) { win.close(); toast.error(e.message); }
   }
 
   async function remove() {
@@ -156,7 +161,7 @@ export default function Repository() {
                     <FileText className="h-6 w-6 shrink-0 text-brand" strokeWidth={1.25} />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[14px] font-semibold leading-[1.4] text-ink">{f.original_name}</p>
-                      <p className="mt-0.5 truncate text-[12px] leading-[1.5] text-muted">{[formatBytes(f.size), f.uploader_name, formatDate(f.created_at.slice(0, 10))].filter(Boolean).join(' · ')}</p>
+                      <p className="mt-0.5 truncate text-[12px] leading-[1.5] text-muted">{[formatBytes(f.size), f.uploader_name, formatDate(localDate(f.created_at))].filter(Boolean).join(' · ')}</p>
                     </div>
                     <div className="flex shrink-0 items-center gap-0.5">
                       {PREVIEWABLE.test(f.original_name) && <button type="button" onClick={() => preview(f)} aria-label={`Ver ${f.original_name}`} className="rounded-md p-2 text-brand hover:bg-tint"><Eye className="h-[18px] w-[18px]" strokeWidth={1.5} /></button>}

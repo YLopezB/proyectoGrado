@@ -88,6 +88,7 @@ services:
       MAX_FILE_SIZE_MB: ${MAX_FILE_SIZE_MB:-50}
       USER_QUOTA_MB: ${USER_QUOTA_MB:-500}
       BLOCKED_EXTENSIONS: ${BLOCKED_EXTENSIONS:-exe,msi,bat,cmd,com,scr,vbs,ps1,jar,dll}
+      ORPHAN_FILE_GRACE_HOURS: ${ORPHAN_FILE_GRACE_HOURS:-24}
     volumes:
       - ./services/repository-service/src:/app/service/src
       - ./services/shared:/app/shared

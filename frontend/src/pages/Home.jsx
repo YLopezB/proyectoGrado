@@ -4,7 +4,7 @@ import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useCompany } from '../context/CompanyContext.jsx';
 import { useDirectory } from '../hooks/useDirectory.js';
-import { Button, Card, EmptyState, FullSpinner } from '../components/ui.jsx';
+import { Button, Card, EmptyState, FullSpinner, useToast } from '../components/ui.jsx';
 import PostCard from '../components/PostCard.jsx';
 import { TASKS_EVENT } from '../lib/events.js';
 import { firstName } from '../lib/format.js';
@@ -23,6 +23,7 @@ export default function Home() {
   const { user } = useAuth();
   const company = useCompany();
   const { people } = useDirectory();
+  const toast = useToast();
   const [stats, setStats] = useState({ pending: 0, done: 0 });
   const [posts, setPosts] = useState(null);
   const [more, setMore] = useState(false);
@@ -41,8 +42,10 @@ export default function Home() {
     try {
       const next = await api.get(`/posts?limit=10&before=${posts[posts.length - 1].id}`);
       setPosts((l) => [...l, ...next]); setMore(next.length === 10);
+    } catch (e) {
+      toast.error(e.message);
     } finally { setLoadingMore(false); }
-  }, [posts]);
+  }, [posts, toast]);
 
   const inArea = people.filter((p) => user.areaId && p.area_id === user.areaId).length;
   const update = (np) => setPosts((l) => l.map((p) => (p.id === np.id ? np : p)));

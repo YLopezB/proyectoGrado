@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 import { HttpError } from '../../../shared/errors.js';
-import { sign, adminPasswordVersion, safeEqual } from '../../../shared/auth.js';
+import { sign, passwordStamp, adminPasswordVersion, safeEqual } from '../../../shared/auth.js';
 import * as userRepository from '../repositories/user.repository.js';
 import * as adminAccountRepository from '../repositories/adminAccount.repository.js';
 import { validatePassword } from '../helpers/password.helper.js';
@@ -9,7 +9,8 @@ import { adminUser, publicUser } from '../helpers/user.mapper.js';
 const DUMMY_HASH = bcrypt.hashSync('dummy-password', 10); // evita diferencias de tiempo si el usuario no existe
 const adminUsername = () => process.env.ADMIN_USER;
 
-const tokenFor = (u) => sign({ sub: String(u.id), role: u.role, name: u.name, mcp: !!u.mustChange });
+// passwordHash: el hash vigente de la persona (su huella invalida las sesiones al cambiar la contraseña)
+const tokenFor = (u, passwordHash) => sign({ sub: String(u.id), role: u.role, name: u.name, mcp: !!u.mustChange, ps: passwordStamp(passwordHash) });
 const adminTokenFor = async (u) => sign({ sub: 'admin', role: 'admin', name: u.name, pv: await adminPasswordVersion() });
 
 // Contraseña del administrador: la guardada en la base de datos (si la cambió desde la plataforma)
@@ -40,7 +41,7 @@ export async function login({ identifier, password }) {
   if (!u || !ok) throw new HttpError(401, 'Credenciales inválidas');
   if (!u.active) throw new HttpError(403, 'Tu usuario está desactivado. Contacta al administrador.');
   const user = publicUser(u);
-  return { token: tokenFor(user), user };
+  return { token: tokenFor(user, u.password_hash), user };
 }
 
 export async function currentUser(reqUser) {
@@ -69,7 +70,8 @@ export async function changePassword(reqUser, { currentPassword, newPassword }) 
   const problem = validatePassword(newPassword, { current: currentPassword, document: u.document });
   if (problem) throw new HttpError(400, problem);
 
-  await userRepository.updatePassword(u.id, await bcrypt.hash(newPassword, 10));
+  const hash = await bcrypt.hash(newPassword, 10);
+  await userRepository.updatePassword(u.id, hash);
   const user = publicUser(await userRepository.findById(u.id));
-  return { token: tokenFor(user), user };
+  return { token: tokenFor(user, hash), user }; // la sesión que cambió la contraseña sigue abierta; las demás no
 }

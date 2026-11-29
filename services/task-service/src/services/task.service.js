@@ -58,6 +58,8 @@ export async function create(user, b) {
   const assigneeId = Number(b.assignee_id ?? user.id);
   const assignee = await userRepository.findActive(assigneeId);
   if (!assignee) throw new HttpError(400, 'La persona destinataria no existe o está inactiva');
+  // Sin el permiso de tareas no podría ver la tarea (todas las rutas lo exigen)
+  if (!assignee.permissions?.includes('tasks')) throw new HttpError(400, 'La persona destinataria no tiene habilitada la gestión de tareas');
   const fileId = await validFile(b.file_id, user.id);
   const kind = await kindFor(user, assignee);
   const id = await taskRepository.insert({
