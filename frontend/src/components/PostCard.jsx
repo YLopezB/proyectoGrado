@@ -75,7 +75,7 @@ export default function PostCard({ post, onChange, onDeleted, admin = false, onE
 
   return (
     <Card className="overflow-hidden">
-      <AuthImage fileId={post.cover_file_id} alt={post.cover_alt} className="aspect-video w-full sm:aspect-auto sm:h-[300px]" />
+      <AuthImage fileId={post.cover_file_id} alt={post.cover_alt} className="aspect-video w-full sm:aspect-auto" />
       <div className="px-5 pb-6 pt-6 sm:px-6">
         {admin && (
           <div className="mb-5 flex flex-wrap items-center gap-3">
